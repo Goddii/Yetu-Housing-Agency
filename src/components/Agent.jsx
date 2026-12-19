@@ -1,10 +1,8 @@
 
 import {useState, useEffect} from "react";
 import  "../App.css";
-import { db } from '../firebase'
-import { collection, getDocs } from 'firebase/firestore'
+import { getAgents } from '../api'
 import { FaFacebook, FaInstagram, FaXTwitter, FaLinkedin, FaYoutube, FaTiktok, FaWhatsapp, FaGithub } from 'react-icons/fa6'
-import { FaThreads } from 'react-icons/fa6'
 
 
 
@@ -14,8 +12,7 @@ function Agent() {
     useEffect(() => {
     const fetchAgents = async () => {
         try {
-            const snapshot = await getDocs(collection(db, 'agents'))
-            const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+            const data = await getAgents()
             setAgent(data)
         } catch (err) {
             console.error('Error fetching agent data:', err)
@@ -27,16 +24,9 @@ function Agent() {
     return (
     
       <div style={{border: 'none'}}>
-             <div style={{
-                backgroundColor: 'oklch(60.129% 0.20181 259.183)',
-                padding: '40px',
-                color: 'white'
-            }
-                
-            }>
-                <h1>Agents</h1>
-                <p>Our top professional agents and realtors</p>
-
+             <div className="listings-page-header">
+                <h1>Our Agents</h1>
+                <p>The people behind every residence we present.</p>
             </div>
             <div className="agent-container">
             {agent.map((agentItem) => ( 
@@ -83,7 +73,7 @@ function Agent() {
                                     <div className="listing-bg">
                                         <h4>{listing.title}</h4>
                                         <p><strong>Location:</strong> {listing.location}</p>
-                                        <p style={{ color: 'blue', fontWeight: 'bold' }}><strong>Price:</strong> {listing.price}</p>
+                                        <p className="listing-price"><strong>Price:</strong> {listing.price}</p>
                                         <img src={listing.image} alt={listing.title} className="listing-img" />
                                     </div>
                                 </div>

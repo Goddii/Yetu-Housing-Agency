@@ -4,10 +4,8 @@
         FaEnvelope,
         FaClock,
     } from "react-icons/fa";
-    import Footer from "./Footer";
     import {useState} from "react";
-    import { db } from '../firebase'
-    import { collection, addDoc } from 'firebase/firestore'
+    import { sendContact } from '../api'
 
     const Contact = () => {
     const [formData, setFormData] = useState({
@@ -17,7 +15,6 @@
         message: ""
     });
     const [submitted, setSubmitted] = useState(false)
-    const [loading, setLoading] = useState(false)
 
 
 
@@ -48,18 +45,15 @@ const handleChange = (e) => {
 // Handle form submission
 const handleSubmit = async (e) => {
     e.preventDefault()
-    setLoading(true)
     try {
-        await addDoc(collection(db, 'contacts'), {
+        await sendContact({
             ...formData,
             date: new Date().toLocaleDateString()
         })
         setSubmitted(true)
-        setLoading(false)
         setFormData({ name: '', email: '', subject: 'General Inquiry', message: '' })
     } catch (err) {
         console.error('Error sending message:', err)
-        setLoading(false)
     }
 }
 
@@ -67,9 +61,9 @@ return (
             <div>
                 {/*HERO SECTION*/}
                 <section className="contact-hero">
-                    <h1>Contact Us</h1>
+                    <h1>Enquire</h1>
                     <p>
-                        We're here to help you find your dream home
+                        Tell us what you are looking for. We reply within one business day.
                     </p>
                 </section>
 
@@ -78,7 +72,7 @@ return (
 
                     {/*LEFT SIDE FORM*/}
                     <div className="contact-form-box">
-                        <h2>Send us a Message</h2>
+                        <h2>Send a message</h2>
 
                         <form onSubmit={handleSubmit}>
                             <div className="form-row">

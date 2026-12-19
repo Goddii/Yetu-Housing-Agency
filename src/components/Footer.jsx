@@ -1,64 +1,58 @@
-import{
+import {
     FaFacebookF,
     FaInstagram,
-    FaTwitter,
+    FaXTwitter,
     FaLinkedinIn,
-}from "react-icons/fa"
+} from "react-icons/fa6"
 import { Link } from "react-router-dom"
 
 function Footer(){
     return(
-        <>
-        {/*FOOTER*/}
         <footer className="footer">
           <div className="footer-container">
 
-            {/*LOGO*/}
             <div className="footer-box">
                 <h2>Yetu Housing</h2>
                 <p>
-                    Your trusted partner in finding the perfect home.
-                    Excellence in real estate since 2010.
+                    A curated collection of residences across Nairobi and beyond.
+                    Quietly presented, personally guided. Excellence in real estate since 2010.
                 </p>
             </div>
 
-            {/*LINKS*/} 
             <div className="footer-box">
-                <h3>Quick Links</h3>
-
+                <h3>Explore</h3>
                 <ul>
                     <li><Link to="/">Home</Link></li>
-                    <li><Link to="/properties">Properties</Link></li>
+                    <li><Link to="/properties">Residences</Link></li>
                     <li><Link to="/agent">Our Agents</Link></li>
-                    <li><Link to="/contact">Contact Us</Link></li>
+                    <li><Link to="/favourites">Saved</Link></li>
                 </ul>
             </div>
 
-            {/*CONTACT*/}
-            <div className="footer-box"> 
-                <h3>Contact Info</h3>
-
+            <div className="footer-box">
+                <h3>Contact</h3>
                 <p>123 Real Estate KE</p>
-                <p>Nairobi, KE 254</p>
-                <p>Phone: (+254) 123-456708</p>
-                <p>Email: info@yetuhousing.co.ke</p>
+                <p>Nairobi, Kenya</p>
+                <p>+254 712 345 678</p>
+                <p>info@yetuhousing.co.ke</p>
             </div>
 
-            {/*SOCIALS*/}
             <div className="footer-box">
-                <h3>Folllow Us</h3>
-
+                <h3>Follow</h3>
                 <div className="social-icons">
-                    <FaFacebookF /> 
-                    <FaInstagram /> 
-                    <FaTwitter />
-                    <FaLinkedinIn />    
+                    <a href="#" aria-label="Facebook"><FaFacebookF /></a>
+                    <a href="#" aria-label="Instagram"><FaInstagram /></a>
+                    <a href="#" aria-label="X"><FaXTwitter /></a>
+                    <a href="#" aria-label="LinkedIn"><FaLinkedinIn /></a>
                 </div>
             </div>
-         </div>  
-        </footer>
-        </>
+         </div>
 
+         <div className="footer-bottom">
+            <span>© 2026 Yetu Housing Agency. All rights reserved.</span>
+            <span>Curated residences · Nairobi, Kenya</span>
+         </div>
+        </footer>
     )
 }
 

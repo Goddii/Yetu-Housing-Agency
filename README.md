@@ -1,38 +1,19 @@
 # Yetu Housing Agency 🏠
 
-A modern real estate web application built with React and JSON Server, allowing users to browse property listings, view detailed property information, connect with agents, and submit contact inquiries.
-
----
-
-## Table of Contents
-
-- [About the Project](#about-the-project)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Running the App](#running-the-app)
-- [API Endpoints](#api-endpoints)
-- [Pages Overview](#pages-overview)
-- [Team](#team)
-
----
-
-## About the Project
-
-Yetu Housing Agency is a full-stack-style real estate platform that connects homebuyers with premium property listings across Nairobi and surrounding areas. The project was built as a collaborative bootcamp project by a team of four developers, each responsible for different parts of the application.
+A real estate web application built with React and Vite. Property data, agents and contact inquiries are stored in a Neon Postgres database and served by a small Express API.
 
 ---
 
 ## Features
 
-- Browse all property listings with live data from JSON Server
-- Filter properties by **location**, **price range**, and **property type**
-- Click any property card to view a **full detail page**
-- View **featured properties** on the home page
-- Browse **agent profiles** and their listings
-- Submit a **contact form** that saves to the database
-- Responsive layout across desktop, tablet, and mobile
+- Browse all property listings, with filters by location, price range and property type
+- View a full detail page for each property
+- Featured properties on the home page
+- Browse agent profiles and their listings
+- Save properties to a shortlist (Favourites)
+- Add a new listing through a form
+- Submit a contact form that saves to the database
+- Responsive layout across desktop, tablet and mobile
 
 ---
 
@@ -42,11 +23,11 @@ Yetu Housing Agency is a full-stack-style real estate platform that connects hom
 |---|---|
 | React 19 | Frontend UI framework |
 | React Router DOM v7 | Client-side routing and navigation |
-| JSON Server | Mock REST API / local database |
-| CSS (App.css, Properties.css, index.css) | Styling and responsive layout |
-| React Icons | Social media and UI icons |
-| Font Awesome | Property detail icons (beds, baths, location) |
 | Vite | Development build tool |
+| Express 5 | API server (`server/index.js`) |
+| Neon Postgres (`@neondatabase/serverless`) | Database |
+| CSS (App.css, Properties.css, index.css, Listings.css) | Styling and responsive layout |
+| React Icons / Font Awesome | Icons |
 
 ---
 
@@ -54,23 +35,20 @@ Yetu Housing Agency is a full-stack-style real estate platform that connects hom
 
 ```
 yetu-housing-agency/
-├── public/
-│   └── images/               # Agent listing images
+├── server/
+│   ├── db.js          # Neon connection helper
+│   ├── index.js       # Express API (port 3001)
+│   ├── schema.sql     # Database schema
+│   └── seed.js        # Seed script (npm run db:setup)
 ├── src/
-│   ├── assets/               # Logo and house images
-│   ├── components/
-│   │   ├── Navbar.jsx        # Navigation bar
-│   │   ├── Home.jsx          # Landing page with featured properties
-│   │   ├── Properties.jsx    # All listings with filters
-│   │   ├── PropertyList.jsx  # Individual property detail page
-│   │   ├── Agent.jsx         # Agent profiles and their listings
-│   │   ├── Contact.jsx       # Contact form
-│   │   └── Footer.jsx        # Site footer
-│   ├── App.jsx               # Root component and route definitions
-│   ├── App.css               # Global styles
-│   ├── index.css             # Contact and footer styles
-│   └── main.jsx              # React entry point
-├── db.json                   # JSON Server database
+│   ├── api.js         # Frontend API client
+│   ├── assets/        # Logo and images
+│   ├── components/    # React components
+│   ├── App.jsx        # Root component and routes
+│   ├── App.css        # Global styles
+│   ├── index.css      # Contact and footer styles
+│   └── main.jsx       # React entry point
+├── .env.example       # Environment variable template
 ├── package.json
 └── README.md
 ```
@@ -81,10 +59,8 @@ yetu-housing-agency/
 
 ### Prerequisites
 
-Make sure you have the following installed:
-
 - [Node.js](https://nodejs.org/) (v18 or higher)
-- npm (comes with Node.js)
+- A [Neon](https://neon.tech) database (or any Postgres connection string)
 
 ### Installation
 
@@ -95,28 +71,37 @@ git clone https://github.com/your-username/yetu-housing-agency.git
 cd yetu-housing-agency
 ```
 
-2. Install project dependencies:
+2. Install dependencies:
 
 ```bash
 npm install
 ```
 
-3. Install JSON Server globally:
+3. Create a `.env` file from the template and set your database URL:
 
 ```bash
-npm install -g json-server
+cp .env.example .env
+# edit .env and set DATABASE_URL
+```
+
+### Database setup
+
+Create the tables and seed sample data:
+
+```bash
+npm run db:setup
 ```
 
 ---
 
 ## Running the App
 
-You need **two terminals** running at the same time — one for the React app and one for JSON Server.
+You need **two terminals** running at the same time.
 
-**Terminal 1 — Start JSON Server (the database):**
+**Terminal 1 — Start the API server:**
 
 ```bash
-json-server --watch db.json --port 3001
+npm run dev:api
 ```
 
 **Terminal 2 — Start the React app:**
@@ -125,104 +110,66 @@ json-server --watch db.json --port 3001
 npm run dev
 ```
 
-Then open your browser and go to:
+Then open your browser at:
 
 ```
 http://localhost:5173
 ```
 
-> Make sure JSON Server is running on port 3001 before using the app, otherwise property data will not load.
+> The Vite dev server proxies `/api` requests to the API server on port 3001.
 
 ---
 
 ## API Endpoints
 
-All data is served by JSON Server from `db.json` at `http://localhost:3001`.
+Base URL: `http://localhost:3001`
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/properties` | Fetch all properties |
-| GET | `/properties?featured=true` | Fetch featured properties only |
-| GET | `/properties/:id` | Fetch a single property by ID |
-| GET | `/agents` | Fetch all agents |
-| POST | `/contacts` | Submit a contact form message |
-
-### Example property object
-
-```json
-{
-  "id": "1",
-  "title": "Modern Family Home",
-  "price": 2850000,
-  "location": "Kilimani, Nairobi",
-  "beds": 5,
-  "baths": 4,
-  "sqft": 4200,
-  "type": "house",
-  "image": "https://images.unsplash.com/...",
-  "featured": true,
-  "description": "A beautifully designed modern family home..."
-}
-```
-
-### Example contact submission
-
-```json
-{
-  "name": "Jane Doe",
-  "email": "jane@example.com",
-  "subject": "Buy Property",
-  "message": "I am interested in properties in Kilimani.",
-  "date": "5/15/2026"
-}
-```
+| GET | `/api/properties` | Fetch all properties |
+| GET | `/api/properties?featured=true` | Fetch featured properties only |
+| GET | `/api/properties/:id` | Fetch a single property by ID |
+| POST | `/api/properties` | Add a new property |
+| GET | `/api/agents` | Fetch all agents |
+| POST | `/api/contacts` | Submit a contact form message |
 
 ---
 
 ## Pages Overview
 
 ### Home (`/`)
-- Hero section with animated title and Explore Properties button
-- Stats row showing listings count, agent quality, experience, and awards
-- Featured properties fetched from `/properties?featured=true`
-- Call-to-action section linking to the Contact page
+- Hero section with a single headline and a call to action
+- Stats row (listings, agents, experience, awards)
+- Featured properties fetched from `/api/properties?featured=true`
+- Call-to-action section linking to the Enquire page
 
-### Properties (`/properties`)
-- Fetches all properties from `/properties`
-- Filter bar for location (text search), price range, and property type
-- Filters run in the browser — no extra fetch needed when filtering
-- Each card links to the property detail page
+### Residences (`/properties`)
+- Fetches all properties from `/api/properties`
+- Filter bar for location, price range and property type (client-side)
+- Each card links to the property detail page; save to shortlist
 
 ### Property Detail (`/properties/:id`)
-- Fetches a single property by ID from `/properties/:id`
-- Displays full image, title, price, location, beds, baths, sqft, type
-- Includes a property description and a Contact Agent button
+- Fetches a single property by ID
+- Full image, title, price, location, beds, baths, sqft, type and description
+- Arrange a viewing or save to shortlist
 
 ### Agents (`/agent`)
-- Fetches all agents from `/agents`
-- Displays agent name, role, description, email, and their listings
+- Fetches all agents from `/api/agents`
+- Displays agent profile, contact details and their listings
 
-### Contact (`/contact`)
-- Form with full name, email, subject, and message fields
-- Submits via POST to `/contacts` and saves to `db.json`
+### Enquire (`/contact`)
+- Form with full name, email, subject and message
+- Submits via POST to `/api/contacts`
 - Input formatting: names auto-capitalised, email auto-lowercased
-- Form resets after successful submission
 
----
+### Saved (`/favourites`)
+- Lists properties saved to the browser's local storage
 
-## Team
-
-| Name | Responsibility |
-|---|---|
-| Person 1 | JSON Server setup, `db.json` creation, endpoint testing |
-| Person 2 | `Properties.jsx` — fetch, filter functionality, card linking |
-| Person 3 | `Home.jsx` — featured properties fetch, responsive layout |
-| Person 4 | `Contact.jsx` — form state, POST submission, validation |
-
-> `Agent.jsx`, `Navbar.jsx`, `Footer.jsx`, and `PropertyList.jsx` were developed collaboratively.
+### Add a Residence (`/listings`)
+- Form to add a new property to the database
 
 ---
 
 ## License
 
-This project was built for educational purposes as part of a fullstack web development bootcamp.
+This project was built for educational purposes.

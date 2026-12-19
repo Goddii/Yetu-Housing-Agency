@@ -1,24 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import './Properties.css';
-import { db } from '../firebase'
-import { doc, getDoc } from 'firebase/firestore'
-import { Link } from 'react-router-dom';
-
+import { getProperty } from '../api';
 
 function PropertyList() {
-    const [property, setProperty] = useState([]);
+    const [property, setProperty] = useState(null);
     const [loading, setLoading] = useState(true);
     const { id } = useParams();
 
     useEffect(() => {
     const fetchProperty = async () => {
         try {
-            const docRef = doc(db, 'properties', id)
-            const docSnap = await getDoc(docRef)
-            if (docSnap.exists()) {
-                setProperty({ id: docSnap.id, ...docSnap.data() })
-            }
+            const data = await getProperty(id)
+            setProperty(data)
             setLoading(false)
         } catch (err) {
             console.error('Error:', err)
@@ -27,38 +21,39 @@ function PropertyList() {
     }
     fetchProperty()
     }, [id])
+
     if (loading) {
-        return <div>Loading properties...</div>;
+        return <div style={{ padding: '40px', textAlign:'center', color:'var(--muted)' }}>Loading residence...</div>;
     }
 
+    if (!property) {
+        return <div style={{ padding: '40px', textAlign:'center' }}>Residence not found</div>;
+    }
 
-    return(
-        
-        
-        
-        <div className="properties-listing">
+    return (
+        <div className="properties-section" style={{paddingTop:'32px'}}>
+            <div className="link-back" style={{marginBottom:'20px'}}>
+                <Link to='/properties'><i className="fas fa-arrow-left" style={{marginRight:'8px'}}></i>Back to residences</Link>
+            </div>
 
-                
-            
-                <div className="property-card" key={property.id}>
-                    <div className='link-back'>
-                        <Link to='/properties' style={{ textDecoration:'none', marginBottom: '40px'}}><i class="fas fa-arrow-left"></i>Back to property</Link>
-                    </div>
-                    <div className='image-prop-card'>
-                        <img src={property.image} alt={property.name} />
-                        <h2>{property.title}</h2>
-                        <h3>{property.name}</h3>
-                        <h5> ${property.price ? property.price.toLocaleString(): 'N/A'}</h5>
-                        <p>{property.beds} beds, {property.baths} baths - {property.sqft} sqft</p>
-                        <p>{property.description}</p>
-                    </div>
+            <div className="image-prop-card">
+                <img src={property.image} alt={property.title} />
+                <h2>{property.title}</h2>
+                <h3>{property.location} · {property.type ? property.type.charAt(0).toUpperCase() + property.type.slice(1) : ''}</h3>
+                <h5>KSh {property.price ? property.price.toLocaleString() : 'Price on request'}</h5>
+                <p>{property.beds} beds · {property.baths} baths · {property.sqft} sqft</p>
+                <p>{property.description}</p>
+
+                <div style={{display:'flex', gap:'12px', marginTop:'28px', flexWrap:'wrap'}}>
+                    <Link to='/contact'>
+                        <button className="button-84">Arrange a viewing</button>
+                    </Link>
+                    <Link to='/favourites'>
+                        <button className="button-84" style={{background:'transparent', color:'var(--ink)', border:'1px solid var(--line)', boxShadow:'none'}}>Save to shortlist</button>
+                    </Link>
                 </div>
-            
+            </div>
         </div>
-     
-                
-            
-       
     )
 }
 

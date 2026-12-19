@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './Properties.css';
-import PropertyList from './PropertyList';
 import { Link } from 'react-router-dom';
-import { db } from '../firebase'
-import { collection, getDocs } from 'firebase/firestore'
+import { getProperties } from '../api'
 
 function Properties() {
     const [properties, setProperties] = useState([]);
@@ -21,8 +19,7 @@ function Properties() {
     useEffect(() => {
     const fetchProperties = async () => {
         try {
-            const snapshot = await getDocs(collection(db, 'properties'))
-            const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+            const data = await getProperties()
             setProperties(data)
             setLoading(false)
         } catch (err) {
@@ -41,12 +38,12 @@ function Properties() {
         const locationMatch = property.location.toLowerCase().includes(filters.location.toLowerCase())
 
         let priceMatch = true
-        if (filters.price === '0-100000'){
-            priceMatch = property.price < 100000
-        } else if (filters.price === '100000-500000 ') {
-            priceMatch = property.price >= 100000 && property.price <= 500000
-        } else if (filters.price === '500000 +') {
-            priceMatch = property.price > 500000
+        if (filters.price === '0-200000000'){
+            priceMatch = property.price < 200000000
+        } else if (filters.price === '200000000-400000000') {
+            priceMatch = property.price >= 200000000 && property.price <= 400000000
+        } else if (filters.price === '400000000+') {
+            priceMatch = property.price > 400000000
         }
 
         const typeMatch = filters.type === '' || property.type === filters.type
@@ -84,8 +81,8 @@ function Properties() {
         
         <div className="properties-section">
             <div className="properties-header">
-            <h1>Properties Listing</h1>
-            <p>Discover your perfect home among our exclusive listings.</p>
+            <h1>Residences</h1>
+            <p>Discover your perfect home among our curated collection.</p>
             </div>
             <div className="search-bar">
                <h2>Filters</h2>
@@ -95,9 +92,9 @@ function Properties() {
                 <label htmlFor="price">Price Range: </label> 
                 <select type="text"  id="price" name="price" value={filters.price} placeholder="All prices" onChange={handleFilterChnge}>
                     <option value="">All prices</option>
-                    <option value="0-100000">Under $100,000</option>
-                    <option value="100000-500000">$100,000 - $500,000</option>
-                    <option value="500000+">$500,000+</option>
+                    <option value="0-200000000">Under KSh 200M</option>
+                    <option value="200000000-400000000">KSh 200M - 400M</option>
+                    <option value="400000000+">KSh 400M+</option>
                 </select>
                 <label htmlFor="property-type">Property Type: </label>
                 <select id="property-type" name="type" value={filters.type} placeholder="All Types" onChange={handleFilterChnge}>
@@ -110,13 +107,12 @@ function Properties() {
                 </div>
             <div>
                 <Link to = '/listings'>
-                <button className='button-84' 
-                style={{padding:'20px',
+                <button className='button-84'
+                style={{padding:'12px 22px',
                 marginLeft:'20px',
                 marginBottom:'20px',
-                fontSize:'16px', 
-                display:'inline-block'}}>
-                <i class="fas fa-plus"></i> Add Listing
+                fontSize:'13px'}}>
+                <i className="fas fa-plus" style={{marginRight:'8px'}}></i> Add Listing
                 </button>
                 </Link>
             </div>    
@@ -138,10 +134,11 @@ function Properties() {
                             <img src={property.image} alt={property.title} />
                             <h3>{property.title}</h3>
                             <p>{property.location}</p>
-                            <h5><i class="fas fa-bed"></i> {property.beds} beds, <i class="fas fa-bath"></i> {property.baths} baths - <i class="fas fa-ruler-combined"></i>{property.sqft} sqft</h5>
+                            <h5><i className="fas fa-bed"></i> {property.beds} beds, <i className="fas fa-bath"></i> {property.baths} baths - <i className="fas fa-ruler-combined"></i>{property.sqft} sqft</h5>
 
-                            <button className='button-84' style={{backgroundColor: isFavourited ? '#e74c3c':''}} onClick={(e) => handleFavourite(e,property)}>
-                                {isFavourited ? ' Saved' : ' Add to Favorites'}
+                            <button className={`fav-btn${isFavourited ? ' saved' : ''}`} onClick={(e) => handleFavourite(e,property)}>
+                                <i className={`fas ${isFavourited ? 'fa-heart' : 'fa-heart'}`}></i>
+                                {isFavourited ? 'Saved' : 'Save'}
                             </button>
                         </div>
                     </Link>

@@ -1,11 +1,10 @@
-import { useState,useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { db } from '../firebase'
-import { collection, addDoc } from "firebase/firestore";
+import { addProperty } from '../api';
 import './Listings.css'
-import { type } from "firebase/firestore/pipelines";
 
 export default function Listings() {
+    const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
     const [submitted, setSubmitted] = useState(false)
     const [formData, setFormData] = useState({
@@ -34,7 +33,7 @@ export default function Listings() {
         setLoading(true)
 
         try {
-            await addDoc(collection(db, 'properties'),{
+            await addProperty({
                 ...formData,
                 price: Number(formData.price),
                 beds: Number(formData.beds),
@@ -46,7 +45,7 @@ export default function Listings() {
             setFormData({
                 title: '', location: '', price: '', beds: '', baths: '', sqft: '', type: 'house', description: '', image: '', featured: false
             })
-            setTimeout(() => Navigate('/properties'), 2000)
+            setTimeout(() => navigate('/properties'), 2000)
         } catch (err) {
             console.error('Error adding listings', err)
             setLoading(false)
@@ -55,16 +54,9 @@ export default function Listings() {
 
     return (
         <div>
-            <div style={{
-                backgroundColor: 'oklch(60.129% 0.20181 259.183)',
-                padding: '40px',
-                color: 'white'
-            }
-                
-            }>
-                <h1>Add New Listing</h1>
-                <p>Fill in the details to add a new property</p>
-
+            <div className="listings-page-header">
+                <h1>Add a Residence</h1>
+                <p>Share the details of a property to add it to the collection.</p>
             </div>
             <div className="listings-container">
                 <form onSubmit={handleSubmit} className='listings-form'>
@@ -109,7 +101,7 @@ export default function Listings() {
                             onChange={handleChange}
                             placeholder="eg 3200"
                         />
-                        <label>Price $</label>
+                        <label>Price (KSh)</label>
                         <input  
                             name="price"
                             type="number"
@@ -178,7 +170,7 @@ export default function Listings() {
                                 textAlign: 'center',
                                 fontWeight: 'bold'
                             }}>
-                                 ✅ Property added! Redirecting to listings...
+                                 ✅ Property added! Redirecting to properties...
                             </div>
                         )}
 
